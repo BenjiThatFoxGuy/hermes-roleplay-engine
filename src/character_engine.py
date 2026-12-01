@@ -99,12 +99,12 @@ def _build_body_lock(data: dict, name: str, gender: str) -> str:
         tags_str = str(tags).lower()
 
     # Determine biological sex
-    female_signals = ["女", "female", "girl", "woman", "她", "少女", "姐", "妹",
+    female_signals = ["female", "girl", "woman", "she", "her",
                       "vagina", "uterus", "breasts", "labia", "clitoris", "ovaries",
-                      "gilf", "milf", "母", "娘", "妻", "嫂"]
-    male_signals = ["男", "male", "boy", "man", "他", "少年", "兄", "弟",
+                      "gilf", "milf", "wife", "lady", "maiden"]
+    male_signals = ["male", "boy", "man", "he", "him",
                     "penis", "testicles", "glans", "prostate", "seminal vesicles"]
-    futa_signals = ["扶她", "futa", "futanari", "双性", "hermaphrodite", "dickgirl"]
+    futa_signals = ["futa", "futanari", "hermaphrodite", "dickgirl"]
 
     combined = f"{gender_lower} {description} {tags_str}".lower()
 
@@ -484,8 +484,8 @@ def preload_worldbooks(char_data: dict = None) -> str:
                 specified_wbs = wbs
 
     # Universal world books (not containing specific work settings)
-    UNIVERSAL_WBS = ["性爱世界书", "文艺细腻世界书", "BDSM和袜子", "足控终极", "足控通用",
-                     "扩展触手", "体位配套", "猎奇", "female-orgasm-reference"]
+    UNIVERSAL_WBS = ["sex-worldbook", "literary-refined-worldbook", "bdsm-and-stockings", "foot-fetish-ultimate", "foot-fetish-general",
+                     "extended-tentacle", "positions-companion", "grotesque", "female-orgasm-reference"]
 
     wb_sections = []
     total_entries = 0
