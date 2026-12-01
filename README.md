@@ -1,242 +1,242 @@
 # Hermes Roleplay Engine v4.0
 
-> 基于 Hermes Agent 的沉浸式角色扮演引擎 — 身体一致性锁定 + 情感描写规范 + 心理建模 + 角色蒸馏
+> An immersive roleplay engine based on Hermes Agent — body consistency locking + emotion description standards + psychological modeling + character distillation
 
-一个让 AI 真正"成为"角色的引擎，而非简单的语气模仿。
+An engine that makes AI truly "become" a character, rather than simply mimicking tone of voice.
 
-## ✨ 核心特性
+## ✨ Core Features
 
-- **5维心理建模** — 依恋模式/防御机制/核心图式/需求层级/道德推理，让角色回应有可追溯的行为逻辑
-- **身体一致性锁定** — 自动推断角色性别，生成不可违反的身体档案，防止描写混乱
-- **情感描写规范** — 微表情系统、心理独白三层结构、情绪惯性、关系递进
-- **对话生动性** — 口癖贯穿、情绪改变语言方式、潜台词、身体语言伴随对话
-- **文学导向描写** — 比喻通感替代检查清单，描写服务于情感
-- **角色蒸馏器** — 输入角色名，自动调研+心理建模，生成可用角色卡
-- **World Book 自动索引** — 关键词触发式描写规范注入
-- **存档系统** — 每角色3槽位，支持自动存档
-- **防抢话** — 四重约束，严禁代控用户行为
+- **5-Dimension Psychological Modeling** — Attachment style / defense mechanisms / core schemas / need hierarchy / moral reasoning, giving character responses traceable behavioral logic
+- **Body Consistency Locking** — Automatically infers character gender, generates an inviolable body profile, prevents description inconsistencies
+- **Emotion Description Standards** — Micro-expression system, three-layer psychological monologue structure, emotional inertia, relationship progression
+- **Dialogue Vividness** — Speech quirks throughout, emotions changing speech patterns, subtext, body language accompanying dialogue
+- **Literary-Oriented Description** — Metaphor and synesthesia replace checklists; description serves emotion
+- **Character Distiller** — Input a character name, automatically research + psychological modeling, generate a usable character card
+- **World Book Auto-Indexing** — Keyword-triggered description standard injection
+- **Save System** — 3 slots per character, supports auto-save
+- **Anti-Puppeting** — Quadruple constraints, strictly forbids controlling user behavior
 
-## 📦 安装
+## 📦 Installation
 
 ```bash
-# 克隆仓库
+# Clone the repository
 git clone https://github.com/Lzh-xbccz/hermes-roleplay-engine.git
 cd hermes-roleplay-engine
 
-# 创建目录并复制引擎
+# Create directories and copy the engine
 mkdir -p ~/.hermes/characters
 cp src/character_engine.py ~/.hermes/characters/
 cp src/worldbook_engine.py ~/.hermes/characters/
 
-# 配置搜索工具（蒸馏功能需要）
+# Configure search tools (required for distillation)
 cp tools/tavily_keys.example.py tools/tavily_keys.py
-# 编辑 tools/tavily_keys.py 填入你的 Tavily API key
-# 获取 key: https://tavily.com/ （免费 1000次/月）
-# 不配置也能用——蒸馏器会自动降级到 DuckDuckGo 免费搜索
+# Edit tools/tavily_keys.py and fill in your Tavily API key
+# Get a key: https://tavily.com/ (free: 1000 requests/month)
+# Works without configuration too — the distiller auto-degrades to DuckDuckGo free search
 ```
 
-### 依赖
+### Dependencies
 
 - Python 3.10+
-- PyYAML（可选，无则使用内置简易解析器）
-- Tavily API key（可选，蒸馏功能首选搜索引擎）
-- Node.js + Playwright（可选，反爬 fallback）
+- PyYAML (optional; uses built-in simple parser if absent)
+- Tavily API key (optional; preferred search engine for distillation)
+- Node.js + Playwright (optional; anti-bot fallback)
 
-## 🚀 基本使用
+## 🚀 Basic Usage
 
 ```bash
-# 加载角色（自动挂载 World Book + 切换模型参数）
-python3 ~/.hermes/characters/character_engine.py load <角色名>
+# Load a character (auto-mounts World Book + switches model parameters)
+python3 ~/.hermes/characters/character_engine.py load <character_name>
 
-# 卸载角色（恢复原始 SOUL.md + 恢复参数）
+# Unload a character (restores original SOUL.md + restores parameters)
 python3 ~/.hermes/characters/character_engine.py unload
 
-# 查看当前状态
+# View current status
 python3 ~/.hermes/characters/character_engine.py status
 ```
 
-角色卡文件（.yaml 或 .json）放在 `~/.hermes/characters/` 目录下即可被引擎识别。
+Character card files (.yaml or .json) placed in the `~/.hermes/characters/` directory will be recognized by the engine.
 
-## 🧬 角色蒸馏器
+## 🧬 Character Distiller
 
-输入任意角色名，自动搜索公开信息 → 5维心理建模 → 生成角色卡：
+Input any character name, automatically search public information → 5-dimension psychological modeling → generate character card:
 
 ```bash
-# 在仓库目录下执行
+# Execute in the repository directory
 cd hermes-roleplay-engine
 
-# 调研角色（三路并行：基础档案/台词行为/社区解读）
-python3 tools/distill.py "宇智波鼬" "火影忍者" --type anime
+# Research a character (three parallel paths: basic profile / dialogue & behavior / community analysis)
+python3 tools/distill.py "Itachi Uchiha" "Naruto" --type anime
 
-# 支持的类型：game / anime / novel / film / auto
-# 无需配置 Tavily 也能用（自动降级到 DuckDuckGo）
+# Supported types: game / anime / novel / film / auto
+# Works without Tavily configured (auto-degrades to DuckDuckGo)
 ```
 
-调研完成后，Agent 读取材料执行提炼，生成 YAML 角色卡并自动加载。
+After research is complete, the Agent reads the materials and performs distillation, generating a YAML character card and auto-loading it.
 
-### 蒸馏流程
+### Distillation Pipeline
 
 ```
-用户输入角色名
-  → Tavily 搜索（15key轮询，15000次/月）
-  → 三路并行调研
-      ├── Agent A: 基础档案（wiki/fandom/萌娘百科）
-      ├── Agent B: 台词与行为（语录/场景/对话风格）
-      └── Agent C: 社区解读（分析文章/争议讨论）
-  → 六项提炼 + 5维心理建模
-  → 生成 YAML 角色卡
+User inputs character name
+  → Tavily search (15-key rotation, 15,000 requests/month)
+  → Three parallel research paths
+      ├── Agent A: Basic profile (wiki/fandom/character wikis)
+      ├── Agent B: Dialogue & behavior (quotes/scenes/dialogue style)
+      └── Agent C: Community analysis (analysis articles/controversy discussions)
+  → Six-item distillation + 5-dimension psychological modeling
+  → Generate YAML character card
   → character_engine.py load
 ```
 
-### 容错与降级
+### Fault Tolerance & Degradation
 
-| 层级 | 策略 | 需要配置 |
-|------|------|---------|
-| 第一层 | Tavily Search/Extract（质量最高） | 需要 API key |
-| 第二层 | DuckDuckGo HTML 搜索（零配置） | 无需配置 |
-| 第三层 | urllib 简易抓取 | 无需配置 |
-| 第四层 | Playwright + Stealth（反爬） | 需要 Node.js |
-| 第五层 | 提示用户手工补充材料 | — |
+| Level | Strategy | Configuration Required |
+|-------|----------|----------------------|
+| Level 1 | Tavily Search/Extract (highest quality) | Requires API key |
+| Level 2 | DuckDuckGo HTML search (zero config) | No configuration needed |
+| Level 3 | urllib simple fetch | No configuration needed |
+| Level 4 | Playwright + Stealth (anti-bot) | Requires Node.js |
+| Level 5 | Prompt user to manually supply materials | — |
 
-**零配置即可使用**：不配置任何 API key，蒸馏器也能通过 DuckDuckGo 完成基础调研。
+**Works with zero configuration**: Even without any API keys configured, the distiller can complete basic research via DuckDuckGo.
 
-## 🏗️ 架构
+## 🏗️ Architecture
 
 ```
-角色卡(JSON/YAML) → character_engine.py → SOUL.md
-                         ├── 多层任务框架（创意文学模式）
-                         ├── 核心规则（防抢话+防破墙+状态栏）
-                         ├── 身体一致性锁定（防描写混乱）
-                         ├── 文风锚定（first_mes 固定语调）
-                         ├── 角色设定（全部字段）
-                         ├── 情感描写规范（微表情+心理+关系递进）
-                         ├── 对话生动性规范（口癖+潜台词+身体语言）
-                         ├── 日常场景描写（生活细节+自然升温）
-                         ├── 叙事节奏控制（场景配比+留白）
-                         ├── 亲密场景描写（文学导向）
-                         └── World Book 自动索引（关键词触发）
+Character Card (JSON/YAML) → character_engine.py → SOUL.md
+                         ├── Multi-layer task framework (creative literary mode)
+                         ├── Core rules (anti-puppeting + anti-wall-breaking + status bar)
+                         ├── Body consistency locking (prevent description inconsistencies)
+                         ├── Style anchoring (first_mes locks tone)
+                         ├── Character settings (all fields)
+                         ├── Emotion description standards (micro-expressions + psychology + relationship progression)
+                         ├── Dialogue vividness standards (speech quirks + subtext + body language)
+                         ├── Daily scene description (life details + natural escalation)
+                         ├── Narrative pacing control (scene ratio + white space)
+                         ├── Intimate scene description (literary-oriented)
+                         └── World Book auto-indexing (keyword-triggered)
 ```
 
-## 📁 目录结构
+## 📁 Directory Structure
 
 ```
 hermes-roleplay-engine/
 ├── src/
-│   ├── character_engine.py      # 核心引擎（加载/卸载/存档/World Book索引）
-│   └── worldbook_engine.py      # World Book 管理工具
+│   ├── character_engine.py      # Core engine (load/unload/save/World Book indexing)
+│   └── worldbook_engine.py      # World Book management tool
 ├── tools/
-│   ├── distill.py               # 角色蒸馏器（调研模块）
-│   ├── tavily_client.py         # Tavily API 轮询客户端
-│   ├── tavily_keys.example.py   # API key 配置模板
-│   ├── smart_crawl.py           # 统一爬虫入口（Tavily→Playwright）
-│   └── png_parser.py            # PNG 角色卡导入（Chub/JanitorAI）
+│   ├── distill.py               # Character distiller (research module)
+│   ├── tavily_client.py         # Tavily API round-robin client
+│   ├── tavily_keys.example.py   # API key configuration template
+│   ├── smart_crawl.py           # Unified crawler entry point (Tavily→Playwright)
+│   └── png_parser.py            # PNG character card import (Chub/JanitorAI)
 ├── docs/
-│   └── card-format.md           # 角色卡格式规范
+│   └── card-format.md           # Character card format specification
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
 
-## 📝 角色卡格式
+## 📝 Character Card Format
 
-推荐 YAML（省 token），也支持 JSON：
+YAML recommended (saves tokens); JSON also supported:
 
 ```yaml
-name: 角色名
-age: "年龄，性别"
+name: Character Name
+age: "Age, Gender"
 description: |
-  外貌描写（200-400字，具体到能画出来）
+  Appearance description (200-400 words, specific enough to draw)
 personality: |
-  性格描写（表层→深层→矛盾点→对用户态度）
+  Personality description (surface → depth → contradictions → attitude toward user)
 behavior: |
-  行为模式（具体可观察的行为习惯）
+  Behavioral patterns (specific observable habits)
 speech: |
-  语气/口癖（量化的说话特征）
-likes: 喜好
-dislikes: 厌恶
+  Tone/speech quirks (quantified speech characteristics)
+likes: Likes
+dislikes: Dislikes
 backstory: |
-  背景故事（成长弧+关键转折）
+  Background story (growth arc + key turning points)
 scenario: |
-  当前场景设定（用 {{user}} 和 {{char}} 占位）
+  Current scene setting (use {{user}} and {{char}} placeholders)
 first_mes: |
-  第一条消息（最重要！决定文风）
+  First message (most important! Determines writing style)
 mes_example: |
-  对话范例
+  Dialogue examples
 system_prompt: |
-  心理建模规则（5维模型行为预测）
+  Psychological modeling rules (5-dimension model behavior prediction)
 ```
 
-### 字段优先级
+### Field Priority
 
-1. `first_mes` — 决定文风、描写密度、叙事节奏（**最重要**）
-2. `personality` — 决定角色行为逻辑
-3. `scenario` — 决定互动起点和关系张力
-4. `system_prompt` — 心理建模规则
-5. `description` — 外貌参考
+1. `first_mes` — Determines writing style, description density, narrative pacing (**most important**)
+2. `personality` — Determines character behavioral logic
+3. `scenario` — Determines interaction starting point and relationship tension
+4. `system_prompt` — Psychological modeling rules
+5. `description` — Appearance reference
 
-## 🔧 命令参考
+## 🔧 Command Reference
 
 ```bash
-# ═══ 角色管理 ═══
-python3 ~/.hermes/characters/character_engine.py load <名称>
+# ═══ Character Management ═══
+python3 ~/.hermes/characters/character_engine.py load <name>
 python3 ~/.hermes/characters/character_engine.py unload
 python3 ~/.hermes/characters/character_engine.py status
 
-# ═══ 存档系统（每角色最多3槽位） ═══
-echo "对话摘要" | python3 ~/.hermes/characters/character_engine.py save <角色名> "场景简述"
-python3 ~/.hermes/characters/character_engine.py list [角色名]
-python3 ~/.hermes/characters/character_engine.py resume <角色名> <1|2|3>
-python3 ~/.hermes/characters/character_engine.py delete <角色名> <1|2|3>
+# ═══ Save System (up to 3 slots per character) ═══
+echo "dialogue summary" | python3 ~/.hermes/characters/character_engine.py save <character_name> "scene summary"
+python3 ~/.hermes/characters/character_engine.py list [character_name]
+python3 ~/.hermes/characters/character_engine.py resume <character_name> <1|2|3>
+python3 ~/.hermes/characters/character_engine.py delete <character_name> <1|2|3>
 
 # ═══ World Book ═══
 python3 ~/.hermes/characters/worldbook_engine.py list
-python3 ~/.hermes/characters/worldbook_engine.py load <名>
+python3 ~/.hermes/characters/worldbook_engine.py load <name>
 
-# ═══ PNG 角色卡导入 ═══
+# ═══ PNG Character Card Import ═══
 python3 tools/png_parser.py <card.png> --save
 
-# ═══ 角色蒸馏（在仓库目录下执行） ═══
-python3 tools/distill.py "角色名" "作品名"
-python3 tools/distill.py "角色名" "作品名" --type anime --lang zh
+# ═══ Character Distillation (execute in repo directory) ═══
+python3 tools/distill.py "character name" "source work"
+python3 tools/distill.py "character name" "source work" --type anime --lang en
 ```
 
-## 🧠 5维心理建模
+## 🧠 5-Dimension Psychological Modeling
 
-每个蒸馏生成的角色都经过心理学理论分析：
+Every distilled character undergoes psychological theory analysis:
 
-| 维度 | 理论来源 | 决定什么 |
-|------|---------|---------|
-| 依恋模式 | Bowlby/Ainsworth | 面对亲近时推开还是靠近 |
-| 防御机制 | Anna Freud | 受伤时用什么方式保护自己 |
-| 核心图式 | Beck/Young | 用什么滤镜解读世界 |
-| 需求层级 | Maslow | 什么话题能真正触动角色 |
-| 道德推理 | Kohlberg | 做对错判断的底层逻辑 |
+| Dimension | Theoretical Source | Determines |
+|-----------|--------------------|------------|
+| Attachment Style | Bowlby/Ainsworth | Push away or draw closer when facing intimacy |
+| Defense Mechanisms | Anna Freud | How they protect themselves when hurt |
+| Core Schemas | Beck/Young | What filter they use to interpret the world |
+| Need Hierarchy | Maslow | What topics can truly move the character |
+| Moral Reasoning | Kohlberg | Underlying logic for right/wrong judgments |
 
-心理建模结论写入 `system_prompt` 字段，指导 AI 在对话中的行为预测。
+Psychological modeling conclusions are written to the `system_prompt` field, guiding AI behavior prediction during dialogue.
 
-## 🎭 角色卡来源
+## 🎭 Character Card Sources
 
-| 来源 | 获取方式 |
-|------|---------|
-| characterhub.org (Chub) | 下载 PNG → `png_parser.py` 解析 |
-| 云酒馆 | 直接使用 JSON/YAML |
-| 蒸馏生成 | `distill.py` 调研 → Agent 生成 |
-| 手工制作 | 按格式规范编写 YAML |
+| Source | How to Obtain |
+|--------|--------------|
+| characterhub.org (Chub) | Download PNG → parse with `png_parser.py` |
+| Cloud Tavern | Use JSON/YAML directly |
+| Distillation-generated | `distill.py` research → Agent generates |
+| Handcrafted | Write YAML following the format specification |
 
-## ⚠️ 安全红线
+## ⚠️ Safety Red Lines
 
-- **未成年人保护**：角色年龄 < 18 岁时，禁止一切不当内容描写
-- 加载角色时自动检查年龄字段
-- 违反时立即停止并卸载角色
+- **Minor Protection**: When character age < 18, all inappropriate content description is prohibited
+- Age field is automatically checked when loading a character
+- Violations immediately stop and unload the character
 
-## 📄 许可证
+## 📄 License
 
 MIT License
 
-## 👤 作者
+## 👤 Author
 
 [@Lzh-xbccz](https://github.com/Lzh-xbccz)
 
 ---
 
-> 角色扮演的本质不是模仿说话方式，而是让 AI 理解角色"是谁"——从心理学理论出发，让每次回应都有可追溯的行为逻辑。
+> The essence of roleplay is not mimicking speech patterns, but making AI understand "who" the character is — starting from psychological theory, giving every response traceable behavioral logic.

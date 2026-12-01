@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-统一爬虫入口 — Tavily 首选 + Playwright fallback
+Unified Crawler Entry Point — Tavily preferred + Playwright fallback
 
-用法:
-  python3 smart_crawl.py <url>                    # 自动选择
-  python3 smart_crawl.py <url> --force-playwright # 强制 Playwright
-  python3 smart_crawl.py search "关键词"           # Tavily 搜索
+Usage:
+  python3 smart_crawl.py <url>                    # Auto-select
+  python3 smart_crawl.py <url> --force-playwright # Force Playwright
+  python3 smart_crawl.py search "keywords"        # Tavily search
 
-依赖:
-  - tavily_client.py（同目录，需配置 key）
-  - Node.js + Playwright（可选，用于 fallback）
+Dependencies:
+  - tavily_client.py (same directory, requires key configuration)
+  - Node.js + Playwright (optional, used for fallback)
 """
 import sys
 import os
@@ -38,7 +38,7 @@ def try_tavily(url):
         if results and len(results[0].get("raw_content", "")) > 100:
             return results[0]["raw_content"]
     except Exception as e:
-        print(f"[Tavily 失败: {e}]", file=sys.stderr)
+        print(f"[Tavily failed: {e}]", file=sys.stderr)
     return None
 
 
@@ -53,7 +53,7 @@ def try_playwright(url):
         if r.returncode == 0 and len(r.stdout.strip()) > 50:
             return r.stdout.strip()
     except (subprocess.TimeoutExpired, Exception) as e:
-        print(f"[Playwright 失败: {e}]", file=sys.stderr)
+        print(f"[Playwright failed: {e}]", file=sys.stderr)
     return None
 
 
@@ -68,18 +68,18 @@ def crawl(url, force_playwright=False):
         return content
 
     if not HAS_TAVILY and not HAS_PLAYWRIGHT:
-        print("错误：无可用爬取工具。请配置 Tavily key 或安装 Playwright。", file=sys.stderr)
+        print("Error: No crawling tools available. Please configure a Tavily key or install Playwright.", file=sys.stderr)
     return ""
 
 
 def search(query):
     if not HAS_TAVILY:
-        print("错误：搜索需要 Tavily API。请配置 tavily_keys.py。", file=sys.stderr)
+        print("Error: Search requires Tavily API. Please configure tavily_keys.py.", file=sys.stderr)
         return {"results": []}
     try:
         return tavily_search(query, max_results=5)
     except Exception as e:
-        print(f"[搜索失败: {e}]", file=sys.stderr)
+        print(f"[Search failed: {e}]", file=sys.stderr)
         return {"results": []}
 
 

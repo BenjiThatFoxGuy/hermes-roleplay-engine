@@ -1,93 +1,93 @@
-# 角色卡格式规范
+# Character Card Format Specification
 
-## 推荐格式：YAML
+## Recommended Format: YAML
 
-YAML 比 JSON 省 token，可读性更好。引擎同时支持两种格式。
+YAML saves more tokens than JSON and has better readability. The engine supports both formats.
 
-## 字段说明
+## Field Descriptions
 
-| 字段 | 必填 | 说明 |
-|------|------|------|
-| name | ✓ | 角色名 |
-| age | 推荐 | 年龄+性别，如 "18岁，女" |
-| description | ✓ | 外貌描写（200-400字） |
-| personality | ✓ | 性格描写（表层→深层→矛盾点） |
-| behavior | 推荐 | 具体可观察的行为习惯 |
-| speech | ✓ | 语气/口癖/说话方式 |
-| likes | 可选 | 喜好 |
-| dislikes | 可选 | 厌恶 |
-| backstory | 推荐 | 背景故事 |
-| scenario | ✓ | 当前场景设定 |
-| first_mes | ✓ | 第一条消息（**最重要**） |
-| mes_example | 推荐 | 对话范例（3-5组） |
-| system_prompt | 推荐 | 心理建模规则/额外约束 |
+| Field | Required | Description |
+|-------|----------|-------------|
+| name | ✓ | Character name |
+| age | Recommended | Age + gender, e.g. "18, Female" |
+| description | ✓ | Appearance description (200-400 words) |
+| personality | ✓ | Personality description (surface → depth → contradictions) |
+| behavior | Recommended | Specific observable behavioral habits |
+| speech | ✓ | Tone/speech quirks/manner of speaking |
+| likes | Optional | Likes |
+| dislikes | Optional | Dislikes |
+| backstory | Recommended | Background story |
+| scenario | ✓ | Current scene setting |
+| first_mes | ✓ | First message (**most important**) |
+| mes_example | Recommended | Dialogue examples (3-5 sets) |
+| system_prompt | Recommended | Psychological modeling rules/additional constraints |
 
-## 模板
+## Template
 
 ```yaml
-name: 角色名
-age: "年龄，性别"
+name: Character Name
+age: "Age, Gender"
 
 description: |
-  # 外貌描写（200-400字）
-  # 要求：具体到能画出来的程度
-  # 结构：发型颜色 → 眼睛 → 肤色体型 → 身高 → 日常穿着 → 标志性配饰
+  # Appearance description (200-400 words)
+  # Requirement: Specific enough to draw
+  # Structure: Hairstyle & color → Eyes → Skin tone & build → Height → Everyday outfit → Signature accessories
 
 personality: |
-  # 性格描写（300-500字）
-  # 结构：表层性格 → 深层性格 → 矛盾点 → 对{{user}}的态度
-  # 关键：写出"表里不一"——表面X，实则Y
+  # Personality description (300-500 words)
+  # Structure: Surface personality → Deep personality → Contradictions → Attitude toward {{user}}
+  # Key: Write the "duality" — appears X on the surface, but actually Y
 
 behavior: |
-  # 行为模式（100-200字）
-  # 写具体的、可观察的行为
-  # ✅ "紧张时下意识摸耳垂"
-  # ❌ "有时候会紧张"
+  # Behavioral patterns (100-200 words)
+  # Write specific, observable behaviors
+  # ✅ "Unconsciously touches earlobe when nervous"
+  # ❌ "Sometimes gets nervous"
 
 speech: |
-  # 语气/口癖（100-200字）
-  # 写出这个角色说话和别人的区别
-  # 包含：语速、音量、口头禅、称呼习惯、情绪变化时的语言变化
+  # Tone/speech quirks (100-200 words)
+  # Write what makes this character's speech different from others
+  # Include: Speech speed, volume, catchphrases, naming habits, language changes with emotional shifts
 
 likes: |
-  喜好（用顿号分隔）
+  Likes (comma-separated)
 
 dislikes: |
-  厌恶
+  Dislikes
 
 backstory: |
-  # 背景故事（200-400字）
-  # 包含成长弧和关键转折点
+  # Background story (200-400 words)
+  # Include growth arc and key turning points
 
 scenario: |
-  # 当前场景设定（100-200字）
-  # 用 {{user}} 和 {{char}} 占位
+  # Current scene setting (100-200 words)
+  # Use {{user}} and {{char}} placeholders
 
 first_mes: |
-  # 第一条消息（200-500字）
-  # 这是最重要的字段！决定后续所有回复的文风
-  # 用 *星号* 写动作，用 "引号" 写对话
-  # 必须体现：台词风格 + 性格核心 + 场景氛围
+  # First message (200-500 words)
+  # This is the most important field! Determines the writing style of all subsequent replies
+  # Use *asterisks* for actions, use "quotes" for dialogue
+  # Must demonstrate: Dialogue style + personality core + scene atmosphere
 
 mes_example: |
-  {{user}}: 示例输入
-  {{char}}: *动作描写* "对话内容"
+  {{user}}: Example input
+  {{char}}: *Action description* "Dialogue content"
 
 system_prompt: |
-  # 心理建模规则（可选但推荐）
-  # 依恋模式：[类型] — 行为预测
-  # 防御机制：[机制] — 触发场景
-  # 核心图式：[图式] — 解读滤镜
-  # 需求层级：[层级] — 触发话题
-  # 道德推理：[类型] — 判断逻辑
+  # Psychological modeling rules (optional but recommended)
+  # Attachment style: [type] — Behavior prediction
+  # Defense mechanisms: [mechanism] — Trigger scenarios
+  # Core schemas: [schema] — Interpretive filter
+  # Need hierarchy: [level] — Trigger topics
+  # Moral reasoning: [type] — Judgment logic
 ```
 
-## 占位符
+## Placeholders
 
-- `{{user}}` — 用户/玩家
-- `{{char}}` — 当前角色
+- `{{user}}` — User/player
+- `{{char}}` — Current character
 
-## JSON 格式
+## JSON Format
 
-引擎也支持 SillyTavern 标准 JSON 格式（spec: chara_card_v2）。
-PNG 角色卡可通过 `png_parser.py` 导入。
+The engine also supports SillyTavern standard JSON format (spec: chara_card_v2).
+PNG character cards can be imported via `png_parser.py`.

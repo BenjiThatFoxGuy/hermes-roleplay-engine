@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Tavily API 轮询查询工具
-自动在多个 key 之间轮询，单个 key 失败自动切换下一个。
+Tavily API Round-Robin Query Tool
+Automatically rotates between multiple keys; on single key failure, switches to the next.
 
-配置方法：
-  在同目录下创建 tavily_keys.py，内容为：
+Configuration:
+  Create tavily_keys.py in the same directory with contents:
   TAVILY_KEYS = ["tvly-YOUR_KEY_1", "tvly-YOUR_KEY_2", ...]
 
-  获取 key: https://tavily.com/ （免费额度 1000次/月/key）
+  Get a key: https://tavily.com/ (free tier: 1000 requests/month/key)
 """
 import json
 import os
@@ -16,7 +16,7 @@ import urllib.request
 _DIR = os.path.dirname(os.path.abspath(__file__))
 STATE_FILE = os.path.join(_DIR, ".tavily_state.json")
 
-# 加载 keys
+# Load keys
 try:
     from tavily_keys import TAVILY_KEYS
 except ImportError:
@@ -26,10 +26,10 @@ except ImportError:
 def _check_keys():
     if not TAVILY_KEYS:
         raise RuntimeError(
-            "Tavily API key 未配置。\n"
-            "请在 tools/ 目录下创建 tavily_keys.py：\n"
+            "Tavily API key not configured.\n"
+            "Please create tavily_keys.py in the tools/ directory:\n"
             "  TAVILY_KEYS = [\"tvly-YOUR_KEY_HERE\"]\n"
-            "获取 key: https://tavily.com/"
+            "Get a key: https://tavily.com/"
         )
 
 
@@ -46,7 +46,7 @@ def _save_state(state):
 
 
 def tavily_search(query, search_depth="advanced", max_results=5, include_answer=True):
-    """带轮询的 Tavily 搜索"""
+    """Tavily search with round-robin key rotation"""
     _check_keys()
     state = _load_state()
     start_index = state["current_index"]
@@ -79,11 +79,11 @@ def tavily_search(query, search_depth="advanced", max_results=5, include_answer=
         except Exception:
             continue
 
-    raise RuntimeError("所有 Tavily API key 均已耗尽或不可用")
+    raise RuntimeError("All Tavily API keys are exhausted or unavailable")
 
 
 def tavily_extract(urls):
-    """带轮询的 Tavily 内容提取"""
+    """Tavily content extraction with round-robin key rotation"""
     _check_keys()
     state = _load_state()
     start_index = state["current_index"]
@@ -110,4 +110,4 @@ def tavily_extract(urls):
         except Exception:
             continue
 
-    raise RuntimeError("所有 Tavily API key 均已耗尽或不可用")
+    raise RuntimeError("All Tavily API keys are exhausted or unavailable")

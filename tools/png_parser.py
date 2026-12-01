@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-解析 SillyTavern 角色卡 PNG - 提取嵌入的角色 JSON 数据
-支持 V2 (chara) 和 V3 (ccv3) 格式
+Parse SillyTavern Character Card PNG - Extract embedded character JSON data
+Supports V2 (chara) and V3 (ccv3) formats
 
-用法:
-  python3 png_parser.py <image.png>           → 打印 JSON
-  python3 png_parser.py <image.png> --save    → 保存到 ~/.hermes/characters/
+Usage:
+  python3 png_parser.py <image.png>           → Print JSON
+  python3 png_parser.py <image.png> --save    → Save to ~/.hermes/characters/
 
-来源: Chub (characterhub.org), JanitorAI, Discord 社区
+Sources: Chub (characterhub.org), JanitorAI, Discord communities
 """
 
 import base64
@@ -22,12 +22,12 @@ CHARACTERS_DIR = HERMES_HOME / "characters"
 
 
 def parse_png_chunks(filepath: str) -> list[tuple[str, bytes]]:
-    """解析 PNG chunk 数据"""
+    """Parse PNG chunk data"""
     chunks = []
     with open(filepath, "rb") as f:
         signature = f.read(8)
         if signature != b"\x89PNG\r\n\x1a\n":
-            raise ValueError("不是有效的 PNG 文件")
+            raise ValueError("Not a valid PNG file")
 
         while True:
             length_bytes = f.read(4)
@@ -43,7 +43,7 @@ def parse_png_chunks(filepath: str) -> list[tuple[str, bytes]]:
 
 
 def decode_tEXt(data: bytes) -> tuple[str, str]:
-    """解码 tEXt chunk → (keyword, text)"""
+    """Decode tEXt chunk → (keyword, text)"""
     null_idx = data.find(b"\x00")
     if null_idx == -1:
         return ("", "")
@@ -53,7 +53,7 @@ def decode_tEXt(data: bytes) -> tuple[str, str]:
 
 
 def decode_iTXt(data: bytes) -> tuple[str, str]:
-    """解码 iTXt chunk → (keyword, text)"""
+    """Decode iTXt chunk → (keyword, text)"""
     null_idx = data.find(b"\x00")
     if null_idx == -1:
         return ("", "")
@@ -78,7 +78,7 @@ def decode_iTXt(data: bytes) -> tuple[str, str]:
 
 
 def extract_character_data(filepath: str) -> dict:
-    """从 PNG 中提取角色数据，优先 V3 (ccv3)"""
+    """Extract character data from PNG, preferring V3 (ccv3)"""
     chunks = parse_png_chunks(filepath)
 
     text_chunks = []
@@ -91,27 +91,27 @@ def extract_character_data(filepath: str) -> dict:
             text_chunks.append((keyword, text))
 
     if not text_chunks:
-        raise ValueError("PNG 中没有文本元数据 (无 tEXt/iTXt chunk)")
+        raise ValueError("No text metadata in PNG (no tEXt/iTXt chunks)")
 
-    # 优先 ccv3
+    # Prefer ccv3
     for keyword, text in text_chunks:
         if keyword.lower() == "ccv3":
             json_str = base64.b64decode(text).decode("utf-8")
             return json.loads(json_str)
 
-    # 回退 chara (V2)
+    # Fall back to chara (V2)
     for keyword, text in text_chunks:
         if keyword.lower() == "chara":
             json_str = base64.b64decode(text).decode("utf-8")
             return json.loads(json_str)
 
-    raise ValueError("PNG 中没有角色卡数据 (chara 或 ccv3)")
+    raise ValueError("No character card data in PNG (chara or ccv3)")
 
 
 def main():
     if len(sys.argv) < 2:
-        print("用法: png_parser.py <image.png> [--save]")
-        print("  --save  保存到 ~/.hermes/characters/ 目录")
+        print("Usage: png_parser.py <image.png> [--save]")
+        print("  --save  Save to ~/.hermes/characters/ directory")
         sys.exit(1)
 
     filepath = sys.argv[1]
@@ -120,11 +120,11 @@ def main():
     try:
         char_data = extract_character_data(filepath)
     except Exception as e:
-        print(f"❌ 解析失败: {e}", file=sys.stderr)
+        print(f"❌ Parse failed: {e}", file=sys.stderr)
         sys.exit(1)
 
     data = char_data.get("data", char_data)
-    name = data.get("name", "未命名")
+    name = data.get("name", "Unnamed")
 
     if do_save:
         CHARACTERS_DIR.mkdir(parents=True, exist_ok=True)
@@ -141,9 +141,9 @@ def main():
         with open(save_path, "w", encoding="utf-8") as f:
             json.dump(char_data, f, ensure_ascii=False, indent=2)
 
-        print(f"✅ 角色卡已保存: {save_path}")
-        print(f"   角色名: {name}")
-        print(f"   加载: python3 character_engine.py load '{name}'")
+        print(f"✅ Character card saved: {save_path}")
+        print(f"   Character name: {name}")
+        print(f"   Load: python3 character_engine.py load '{name}'")
 
     else:
         print(json.dumps(char_data, ensure_ascii=False, indent=2))
