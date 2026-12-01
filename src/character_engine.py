@@ -5,15 +5,21 @@ Hermes Roleplay Engine v3.0 — JSON/YAML dual format + anti-godmodding + first 
 
 import json
 import os
-import shutil
 import sys
 from pathlib import Path
 
 HERMES_HOME = Path(os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")))
 CHARACTERS_DIR = HERMES_HOME / "characters"
-SOUL_PATH = HERMES_HOME / "SOUL.md"
-BACKUP_SOUL = CHARACTERS_DIR / "_backup_SOUL.md"
 ACTIVE_CHAR = CHARACTERS_DIR / "_active.json"
+ACTIVE_PROMPT = CHARACTERS_DIR / "_active_prompt.md"
+
+
+def get_active_prompt() -> str | None:
+    """Return the active character prompt text, or None if no character is loaded."""
+    if ACTIVE_PROMPT.exists():
+        return ACTIVE_PROMPT.read_text(encoding='utf-8')
+    return None
+
 
 # ── YAML parsing (prefer PyYAML, fallback to simple parser) ──
 def _parse_yaml(path: Path) -> dict:
@@ -565,52 +571,6 @@ def preload_worldbooks(char_data: dict = None) -> str:
     return idx
 
 
-CONFIG_PATH = HERMES_HOME / "config.yaml"
-RP_PARAMS_BACKUP = CHARACTERS_DIR / "_rp_params_backup.yaml"
-RP_PARAMS = {"temperature": 0.85, "top_p": 0.95, "frequency_penalty": 0.3}
-
-def _set_model_params(params: dict) -> dict:
-    """Set model parameters, return old values (including target values set by the engine for comparison during restoration)"""
-    try:
-        import yaml
-    except ImportError:
-        return {}
-    with open(CONFIG_PATH, "r") as f:
-        config = yaml.safe_load(f)
-    model = config.setdefault("model", {})
-    old = {k: model.get(k) for k in params}
-    model.update(params)
-    with open(CONFIG_PATH, "w") as f:
-        yaml.dump(config, f, allow_unicode=True, default_flow_style=False)
-    return old
-
-def _restore_params(old: dict):
-    """Restore model parameters — only restore fields still set to engine values (don't overwrite user manual changes)"""
-    if not old:
-        return
-    try:
-        import yaml
-        with open(CONFIG_PATH, "r") as f:
-            config = yaml.safe_load(f)
-        model = config.get("model", {})
-        restored = []
-        for k, original_val in old.items():
-            current_val = model.get(k)
-            engine_val = RP_PARAMS.get(k)
-            # Only restore when the current value is still the engine-set value; otherwise the user changed it manually
-            if current_val == engine_val:
-                if original_val is None:
-                    model.pop(k, None)
-                else:
-                    model[k] = original_val
-                restored.append(k)
-        if restored:
-            with open(CONFIG_PATH, "w") as f:
-                yaml.dump(config, f, allow_unicode=True, default_flow_style=False)
-    except Exception:
-        pass
-
-
 def load_character(char_name_or_path: str) -> dict:
     """Load a character"""
     char_path = _find_character(char_name_or_path)
@@ -622,9 +582,6 @@ def load_character(char_name_or_path: str) -> dict:
     if switching:
         print("[engine] ⚠️ Character switch detected; recommend running /compact to clear the previous character's conversation context")
 
-    if not BACKUP_SOUL.exists() and SOUL_PATH.exists():
-        shutil.copy(SOUL_PATH, BACKUP_SOUL)
-
     soul_content = build_soul_md(char_path)
 
     data = _load_card(char_path)
@@ -632,7 +589,8 @@ def load_character(char_name_or_path: str) -> dict:
     if wb_index:
         soul_content += "\n\n" + wb_index
 
-    with open(SOUL_PATH, "w", encoding="utf-8") as f:
+    CHARACTERS_DIR.mkdir(parents=True, exist_ok=True)
+    with open(ACTIVE_PROMPT, "w", encoding="utf-8") as f:
         f.write(soul_content)
 
     data = _load_card(char_path)
@@ -640,41 +598,22 @@ def load_character(char_name_or_path: str) -> dict:
     with open(ACTIVE_CHAR, "w", encoding="utf-8") as f:
         json.dump(active_info, f, ensure_ascii=False, indent=2)
 
-    # ═══ Switch to roleplay parameters ═══
-    old_params = _set_model_params(RP_PARAMS)
-    if old_params:
-        import yaml
-        with open(RP_PARAMS_BACKUP, "w") as f:
-            yaml.dump(old_params, f)
-        print(f"[engine] 🎭 Model parameters switched: temp=0.85, top_p=0.95, freq_penalty=0.3")
+    print(f"Recommended model params: temperature=0.85, top_p=0.95, frequency_penalty=0.3")
 
     chars = len(soul_content)
     print(f"[engine] ✅ Character loaded: {active_info['name']}")
-    print(f"[engine] SOUL.md ≈ {chars} characters (~{chars * 2} tokens)")
+    print(f"[engine] Prompt ≈ {chars} characters (~{chars * 2} tokens)")
     return {"success": True, "name": active_info["name"], "path": str(char_path)}
 
 
 def unload_character() -> dict:
     """Unload a character"""
-    if not BACKUP_SOUL.exists():
-        return {"success": False, "error": "No backup found"}
-    shutil.copy(BACKUP_SOUL, SOUL_PATH)
+    if ACTIVE_PROMPT.exists():
+        ACTIVE_PROMPT.unlink()
     if ACTIVE_CHAR.exists():
         ACTIVE_CHAR.unlink()
 
-    # ═══ Restore model parameters ═══
-    if RP_PARAMS_BACKUP.exists():
-        try:
-            import yaml
-            with open(RP_PARAMS_BACKUP, "r") as f:
-                old = yaml.safe_load(f)
-            _restore_params(old)
-            RP_PARAMS_BACKUP.unlink()
-            print("[engine] 🔄 Model parameters restored")
-        except Exception:
-            pass
-
-    print("[engine] ✅ Original SOUL.md restored")
+    print("[engine] ✅ Character unloaded")
     return {"success": True}
 
 
@@ -700,7 +639,7 @@ def status() -> dict:
         except Exception:
             pass
 
-    return {"active": active, "available": chars, "has_backup": BACKUP_SOUL.exists()}
+    return {"active": active, "available": chars, "has_active_prompt": ACTIVE_PROMPT.exists()}
 
 
 def _find_character(name_or_path: str) -> Path | None:

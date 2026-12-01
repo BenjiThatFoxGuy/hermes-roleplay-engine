@@ -1,0 +1,42 @@
+name: roleplay-engine
+title: Roleplay Engine
+description: >-
+  Immersive character roleplay engine - body consistency locking, emotional
+  description norms, literary writing guidelines, psychological modeling,
+  World Book auto-indexing, character distillation, and save/resume system.
+  Fork of hermes-roleplay-engine v4.0.
+maintainer: BenjiThatFoxGuy
+tier: community
+category: tools
+version: "4.0.0"
+license: MIT
+author: Lzh-xbccz (original), BenjiThatFoxGuy (fork)
+tags: [roleplay, characters, creative-writing, sillytavern]
+platforms: [linux, macos]
+provides_tools:
+  - roleplay_load
+  - roleplay_unload
+  - roleplay_status
+  - roleplay_save
+  - roleplay_resume
+  - roleplay_list_saves
+  - roleplay_delete_save
+  - roleplay_import_png
+provides_hooks:
+  - pre_llm_call
+config_schema:
+  characters_dir:
+    type: str
+    default: ""
+    label: Characters Directory
+    description: >-
+      Override the character cards directory. Defaults to $HERMES_HOME/characters/.
+  recommended_params:
+    type: bool
+    default: true
+    label: Show Recommended Params
+    description: >-
+      Print recommended model parameters when loading a character.
+known_issues:
+  - "Needs plugins.isolation: in_process (the default)."
+  - "World Book JSON files are not included - create your own or import from SillyTavern."
